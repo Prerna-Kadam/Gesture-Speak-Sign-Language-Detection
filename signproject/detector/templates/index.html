@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<h1 class="fw-bold">🤟 AI Sign Detection</h1>
+<p class="mb-4">Real-time Sign Language Detection using AI</p>
+
+
+<div class="glass-card text-center">
+
+    <img id="video" src="" class="img-fluid rounded" style="max-width: 650px;">
+
+    <br><br>
+
+    <button class="btn btn-success me-2" onclick="startCamera()">Start Camera</button>
+    <button class="btn btn-danger" onclick="stopCamera()">Stop Camera</button>
+
+    <div class="prediction-box mt-4" id="prediction">
+        Prediction: ---
+    </div>
+
+</div>
+
+
+<div class="row mt-5">
+    <div class="col-md-4">
+        <div class="glass-card">
+            <h4>🤖 AI Powered</h4>
+            <p>Trained using LSTM neural network on 2-hand dataset.</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="glass-card">
+            <h4>🎥 Real-Time</h4>
+            <p>Live camera processing with 126 keypoints per frame.</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="glass-card">
+            <h4>🔊 Voice Output</h4>
+            <p>Predicted words converted into speech instantly.</p>
+        </div>
+    </div>
+</div>
+
+<br><br>
+
+<script>
+
+let currentText = "";
+
+function startCamera() {
+    document.getElementById("video").src = "/video_feed/";
+    fetchPrediction();
+}
+
+function stopCamera() {
+    document.getElementById("video").src = "";
+}
+
+function fetchPrediction() {
+    setInterval(() => {
+        fetch('/get_prediction/')
+        .then(res => res.json())
+        .then(data => {
+            document.getElementById("prediction").innerText =
+                "Prediction: " + data.prediction;
+
+            if(data.prediction !== currentText && data.prediction !== "No Sign Detected") {
+                speak(data.prediction);
+                currentText = data.prediction;
+            }
+        });
+    }, 1000);
+}
+
+function speak(text) {
+    let speech = new SpeechSynthesisUtterance(text);
+    speech.lang = "en-US";
+    window.speechSynthesis.speak(speech);
+}
+
+</script>
+
+{% endblock %}

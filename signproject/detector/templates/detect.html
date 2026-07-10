@@ -1,0 +1,158 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<style>
+.card {
+    margin-top: 30px;
+    display: inline-block;
+    padding: 20px;
+    border-radius: 20px;
+    backdrop-filter: blur(15px);
+    background: rgba(255,255,255,0.1);
+}
+
+img {
+    width: 650px;
+    height: 480px;
+    border-radius: 15px;
+}
+
+.btn {
+    padding: 12px 20px;
+    margin: 10px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.start { background: green; color: white; }
+.stop { background: red; color: white; }
+
+.prediction-box {
+    margin-top: 20px;
+    font-size: 28px;
+    font-weight: bold;
+    color: #00ffcc;
+}
+</style>
+
+<h1>🤟 AI Sign Detection</h1>
+
+<div class="card">
+
+    <img id="video" src="">
+
+    <br>
+
+    <button class="btn start" onclick="startCamera()">Start</button>
+    <button class="btn stop" onclick="stopCamera()">Stop</button>
+
+    <div class="prediction-box" id="prediction">
+        Prediction: ---
+    </div>
+
+</div>
+
+<script>
+
+let currentText = "";
+
+function startCamera() {
+    document.getElementById("video").src = "/video_feed/";
+    fetchPrediction();
+}
+
+function stopCamera() {
+    document.getElementById("video").src = "";
+}
+
+function fetchPrediction() {
+    setInterval(() => {
+        fetch('/get_prediction/')
+        .then(res => res.json())
+        .then(data => {
+            document.getElementById("prediction").innerText =
+                "Prediction: " + data.prediction;
+
+            if(data.prediction !== currentText && data.prediction !== "No Sign") {
+                speak(data.prediction);
+                currentText = data.prediction;
+            }
+        });
+    }, 1000);
+}
+
+function speak(text) {
+    let speech = new SpeechSynthesisUtterance(text);
+    speech.lang = "en-US";
+    window.speechSynthesis.speak(speech);
+}
+
+</script>
+
+{% endblock %}
+
+
+
+<!-- {% extends 'base.html' %}
+
+{% block content %}
+
+<h2 class="mb-4">🤟 Live Sign Detection</h2>
+
+<div class="glass-card">
+
+    <img id="video" src="" style="width:100%; border-radius:15px;">
+
+    <br><br>
+
+    <button class="btn btn-success" onclick="startCamera()">Start</button>
+    <button class="btn btn-danger" onclick="stopCamera()">Stop</button>
+
+    <div class="prediction-box mt-3" id="prediction">
+        Prediction: ---
+    </div>
+
+</div>
+
+<script>
+
+let currentText = "";
+
+function startCamera() {
+    document.getElementById("video").src = "/video_feed/";
+    fetchPrediction();
+}
+
+function stopCamera() {
+    document.getElementById("video").src = "";
+}
+
+function fetchPrediction() {
+    setInterval(() => {
+        fetch('/get_prediction/')
+        .then(res => res.json())
+        .then(data => {
+            document.getElementById("prediction").innerText =
+                "Prediction: " + data.prediction;
+
+            if(data.prediction !== currentText && data.prediction !== "No Sign Detected") {
+                speak(data.prediction);
+                currentText = data.prediction;
+            }
+        });
+    }, 1000);
+}
+
+function speak(text) {
+    let speech = new SpeechSynthesisUtterance(text);
+    speech.lang = "en-US";
+    window.speechSynthesis.speak(speech);
+}
+
+</script>
+
+{% endblock %} -->
+
+
